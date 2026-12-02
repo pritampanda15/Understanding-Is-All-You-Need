@@ -14,6 +14,7 @@ An interactive, Apple-designed visual guide to the **5 foundational machine lear
 
 ## Features
 
+- **Animated AI/ML Basics & Jargon Lab:** 12 foundational terms simplified across 4 clarity depths with live interactive animations — Machine Learning, Neural Networks & Weights, Gradient Descent (live learning-rate valley), Backpropagation, S-Shaped Curves vs. ReLU (live slope slider), Sliding CNN Filters, Overfitting & Dropout, Tokens & Embeddings, Softmax Temperature, Self-Attention, Pre-Training vs. Fine-Tuning, and RLHF.
 - **Paragraph-by-Paragraph & Live Inline Motion:** Every paper section pairs its passage overview with a live animated vector diagram, KaTeX mathematical formulation, and all **8 mastery levels** directly below (`5-Year-Old`, `10-Year-Old`, `15-Year-Old`, `Undergrad`, `Masters`, `PhD`, `Executive`, `Scientist`).
 - **Deep 8-Level Essays:** Full synthesis view with analogies, common misconceptions, concrete proof points, and lineage bridges connecting each paper to the next.
 - **Interactive 3D X-Ray Engineering Labs:** Orbitable Three.js WebGL cutaway simulations for all 5 papers (dual-GPU AlexNet with live Dropout, 152-layer ResNet gradient highway, 3D Attention token constellation, GPT-3 scaling surface, and InstructGPT RLHF reward terrain with live KL penalty tether).

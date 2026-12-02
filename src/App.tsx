@@ -5,6 +5,7 @@ import {
   Compass,
   ExternalLink,
   FileText,
+  GraduationCap,
   Moon,
   ScanEye,
   Sparkles,
@@ -17,6 +18,7 @@ import { ParagraphReaderStudio } from './components/ParagraphReaderStudio';
 import { ExplainStudio } from './components/ExplainStudio';
 import { XRay3DLab } from './components/XRay3DLab';
 import { RederiveStudio } from './components/RederiveStudio';
+import { MLJargonLab } from './components/MLJargonLab';
 
 const APPLE_SPRING = { stiffness: 360, damping: 32 };
 
@@ -33,6 +35,7 @@ const STUDIO_TABS: Array<{
 ];
 
 export default function App() {
+  const [activeView, setActiveView] = useState<'papers' | 'jargon'>('papers');
   const [selectedPaperId, setSelectedPaperId] = useState<PaperId>('alexnet');
   const [selectedLevel, setSelectedLevel] = useState<AudienceLevel>('age5');
   const [studioMode, setStudioMode] = useState<StudioMode>('paragraphs');
@@ -84,17 +87,46 @@ export default function App() {
             </div>
           </div>
 
-          {/* Compact Chronological Paper Switcher in Nav */}
+          {/* Compact Chronological Paper + Jargon Switcher in Nav */}
           <nav
-            aria-label="Papers"
+            aria-label="Primary Navigation"
             className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-black/[0.045] dark:bg-white/[0.07]"
           >
+            <button
+              onClick={() => {
+                setActiveView('jargon');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`relative px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                activeView === 'jargon'
+                  ? 'text-white'
+                  : 'text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
+              }`}
+            >
+              {activeView === 'jargon' && (
+                <motion.span
+                  layoutId="nav-paper-pill"
+                  transition={{ type: 'spring', ...APPLE_SPRING }}
+                  className="absolute inset-0 rounded-full bg-[#0071E3] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>ML Basics</span>
+              </span>
+            </button>
+
+            <span className="w-px h-4 bg-black/10 dark:bg-white/15 mx-0.5" />
+
             {PAPERS.map((p) => {
-              const active = p.id === selectedPaperId;
+              const active = activeView === 'papers' && p.id === selectedPaperId;
               return (
                 <button
                   key={p.id}
-                  onClick={() => setSelectedPaperId(p.id)}
+                  onClick={() => {
+                    setActiveView('papers');
+                    setSelectedPaperId(p.id);
+                  }}
                   className={`relative px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     active
                       ? 'text-white'
@@ -120,55 +152,95 @@ export default function App() {
             })}
           </nav>
 
-          {/* Appearance Toggle */}
-          <button
-            onClick={() => setIsDark((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-card text-xs font-medium text-[var(--apple-text)] hover:opacity-80 transition cursor-pointer"
-            aria-label="Toggle dark mode"
-          >
-            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
-          </button>
+          {/* Right Controls: Mobile ML Basics Switch + Dark/Light Mode */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setActiveView((v) => (v === 'jargon' ? 'papers' : 'jargon'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                activeView === 'jargon'
+                  ? 'bg-[#0071E3] text-white'
+                  : 'apple-card text-[var(--apple-text)]'
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>{activeView === 'jargon' ? '5 Papers' : 'ML Basics'}</span>
+            </button>
+
+            <button
+              onClick={() => setIsDark((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-card text-xs font-medium text-[var(--apple-text)] hover:opacity-80 transition cursor-pointer"
+              aria-label="Toggle dark mode"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24 space-y-10">
-        {/* Apple Keynote Hero */}
-        <section className="text-center max-w-3xl mx-auto space-y-4">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', ...APPLE_SPRING }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-card text-xs font-medium text-[var(--apple-text-secondary)]"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[var(--apple-blue)]" />
-            <span>The 5 Papers That Built Modern AI — Explained Paragraph by Paragraph</span>
-          </motion.div>
+        {activeView === 'jargon' ? (
+          <MLJargonLab />
+        ) : (
+          <>
+            {/* Apple Keynote Hero */}
+            <section className="text-center max-w-3xl mx-auto space-y-4">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: 'spring', ...APPLE_SPRING }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-card text-xs font-medium text-[var(--apple-text-secondary)]"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[var(--apple-blue)]" />
+                <span>The 5 Papers That Built Modern AI — Explained Paragraph by Paragraph</span>
+              </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05, type: 'spring', ...APPLE_SPRING }}
-            className="text-4xl sm:text-5xl md:text-[56px] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--apple-text)]"
-          >
-            From age 5 to PhD.
-            <br />
-            <span className="text-[var(--apple-text-secondary)]">
-              See inside the machine.
-            </span>
-          </motion.h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05, type: 'spring', ...APPLE_SPRING }}
+                className="text-4xl sm:text-5xl md:text-[56px] font-semibold tracking-[-0.035em] leading-[1.06] text-[var(--apple-text)]"
+              >
+                From age 5 to PhD.
+                <br />
+                <span className="text-[var(--apple-text-secondary)]">
+                  See inside the machine.
+                </span>
+              </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, type: 'spring', ...APPLE_SPRING }}
-            className="text-base sm:text-lg text-[var(--apple-text-secondary)] leading-relaxed max-w-2xl mx-auto"
-          >
-            Five breakthroughs transformed gaming GPUs into ChatGPT in ten years. Explore every
-            paper paragraph by paragraph with live inline motion diagrams, all eight depth levels,
-            interactive 3D X-Ray models, and Socratic first-principles labs.
-          </motion.p>
-        </section>
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, type: 'spring', ...APPLE_SPRING }}
+                className="text-base sm:text-lg text-[var(--apple-text-secondary)] leading-relaxed max-w-2xl mx-auto"
+              >
+                Five breakthroughs transformed gaming GPUs into ChatGPT in ten years. Explore every
+                paper paragraph by paragraph with live inline motion diagrams, all eight depth
+                levels, interactive 3D X-Ray models, and Socratic first-principles labs.
+              </motion.p>
+
+              <div className="pt-1">
+                <button
+                  onClick={() => {
+                    setActiveView('jargon');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium apple-card hover:border-[var(--apple-blue)]/60 transition cursor-pointer"
+                >
+                  <GraduationCap className="w-4 h-4 text-[var(--apple-blue)]" />
+                  <span>
+                    New to terms like <strong>Gradient Descent</strong>, <strong>CNN</strong>, or{' '}
+                    <strong>S-Curves</strong>?
+                  </span>
+                  <span className="text-[var(--apple-blue)] font-semibold">
+                    Open Animated ML Basics →
+                  </span>
+                </button>
+              </div>
+            </section>
 
         {/* Chronological 5-Paper Lineage Strip (Full-box uniform highlight on active card) */}
         <section
@@ -397,6 +469,8 @@ export default function App() {
             <RederiveStudio paper={paper} springConfig={APPLE_SPRING} />
           )}
         </section>
+          </>
+        )}
       </main>
 
       {/* Minimalist Apple Footer */}
