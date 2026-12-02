@@ -20,7 +20,8 @@ import { XRay3DLab } from './components/XRay3DLab';
 import { RederiveStudio } from './components/RederiveStudio';
 import { MLJargonLab } from './components/MLJargonLab';
 
-const APPLE_SPRING = { stiffness: 360, damping: 32 };
+// Critically damped (damping = 2·√stiffness): settles fast with no overshoot, Apple’s default for UI chrome.
+const APPLE_SPRING = { stiffness: 380, damping: 39 };
 
 const STUDIO_TABS: Array<{
   id: StudioMode;
