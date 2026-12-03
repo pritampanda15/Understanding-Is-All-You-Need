@@ -481,54 +481,17 @@ export default function App() {
       </main>
 
       {/* Minimalist Apple Footer */}
-      <footer className="border-t border-[var(--apple-border)] py-10 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs text-[var(--apple-text-secondary)]">
-          <div className="space-y-1">
-            <div className="font-semibold text-[var(--apple-text)]">
-              PandaExplains · 5 Foundational ML Papers × 8 Mastery Depths
-            </div>
-            <p>
-              Apple Human Interface design powered seamlessly by Motion springs, inline animated
-              motion graphics, Three.js 3D X-Ray cutaways, and Rederive Socratic pedagogy.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="https://motion.dev/docs/ai-kit"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[var(--apple-blue)] transition"
-            >
-              Motion AI Kit
-            </a>
-            <span>·</span>
-            <a
-              href="https://github.com/nexu-io/openmotion"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[var(--apple-blue)] transition"
-            >
-              OpenMotion
-            </a>
-            <span>·</span>
-            <a
-              href="https://iamtechartist.com/demos/"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[var(--apple-blue)] transition"
-            >
-              Techartist 3D
-            </a>
-            <span>·</span>
-            <a
-              href="https://github.com/EricJujianZou/rederive"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[var(--apple-blue)] transition"
-            >
-              Rederive
-            </a>
-          </div>
+      <footer className="border-t border-[var(--apple-border)] py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto flex flex-col items-center gap-2 text-center">
+          <div className="text-sm font-medium text-[var(--apple-text-secondary)]">PandaExplains</div>
+          <a
+            href="https://github.com/pritampanda15/Understanding-Is-All-You-Need"
+            target="_blank"
+            rel="noreferrer"
+            className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--apple-text)] hover:text-[var(--apple-blue)] transition break-words"
+          >
+            Understanding-Is-All-You-Need
+          </a>
         </div>
       </footer>
     </div>
