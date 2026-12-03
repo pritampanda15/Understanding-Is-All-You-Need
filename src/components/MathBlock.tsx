@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import katex from 'katex';
+import { useEffect, useState } from 'react';
 
 interface MathBlockProps {
   latex: string;
@@ -7,17 +6,21 @@ interface MathBlockProps {
   accentHex?: string;
 }
 
+// KaTeX is ~270 kB, so it loads on first use instead of with the page.
+let katexPromise: Promise<typeof import('katex')['default']> | null = null;
+const loadKatex = () => (katexPromise ??= import('katex').then((m) => m.default));
+
 export function MathBlock({ latex, caption, accentHex = '#0071E3' }: MathBlockProps) {
-  const html = useMemo(() => {
-    try {
-      return katex.renderToString(latex, {
-        displayMode: true,
-        throwOnError: false,
-        strict: false,
-      });
-    } catch {
-      return latex;
-    }
+  const [html, setHtml] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadKatex()
+      .then((k) => k.renderToString(latex, { displayMode: true, throwOnError: false, strict: false }))
+      .catch(() => null)
+      .then((out) => live && setHtml(out));
+    return () => {
+      live = false;
+    };
   }, [latex]);
 
   return (
@@ -37,10 +40,11 @@ export function MathBlock({ latex, caption, accentHex = '#0071E3' }: MathBlockPr
         </span>
         <span className="text-[11px] text-[var(--apple-text-secondary)] font-mono">KaTeX</span>
       </div>
-      <div
-        className="text-[var(--apple-text)] overflow-x-auto py-1"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      {html ? (
+        <div className="text-[var(--apple-text)] overflow-x-auto py-1" dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <div className="text-[var(--apple-text)] overflow-x-auto py-3 font-mono text-xs min-h-[3.5rem]">{latex}</div>
+      )}
       {caption && (
         <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-[var(--apple-text-secondary)]">
           {caption}

@@ -9,37 +9,27 @@ import {
   type JargonDepth,
 } from '../data/jargon';
 import { JargonMotionVisual } from './JargonMotionVisual';
+import { LessonQuiz } from './LessonQuiz';
+import { QUIZZES } from '../data/quizzes';
+import { loadDone, paperIdFromLabel, saveDone } from '../data/progress';
+import type { PaperId } from '../types/papers';
 import { MathBlock } from './MathBlock';
 
 // Critically damped (damping = 2·√stiffness): settles fast with no overshoot, Apple’s default for UI chrome.
 const APPLE_SPRING = { stiffness: 380, damping: 39 };
-const DONE_KEY = 'pandaexplains.understood';
-
-function loadDone(): Set<string> {
-  try {
-    const v = JSON.parse(localStorage.getItem(DONE_KEY) ?? '[]');
-    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
-
-export function MLJargonLab() {
+export function MLJargonLab({ onOpenPaper }: { onOpenPaper: (id: PaperId) => void }) {
   const [category, setCategory] = useState<JargonCategory>('all');
   const [depth, setDepth] = useState<JargonDepth>('plain');
   const [query, setQuery] = useState('');
   const [done, setDone] = useState(loadDone);
   const [copied, setCopied] = useState<string | null>(null);
 
-  const toggleDone = (id: string) =>
+  const setUnderstood = (id: string, on?: boolean) =>
     setDone((prev) => {
       const next = new Set(prev);
-      if (!next.delete(id)) next.add(id);
-      try {
-        localStorage.setItem(DONE_KEY, JSON.stringify([...next]));
-      } catch {
-        /* private mode: progress just won't persist */
-      }
+      if (on ?? !next.has(id)) next.add(id);
+      else next.delete(id);
+      saveDone(next);
       return next;
     });
 
@@ -227,14 +217,24 @@ export function MLJargonLab() {
                     Lesson {String(ML_JARGON_ITEMS.indexOf(item) + 1).padStart(2, "0")} · {item.category}
                   </span>
                   <div className="flex flex-wrap justify-end gap-1">
-                    {item.usedInPapers.slice(0, 2).map((p) => (
-                      <span
-                        key={p}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.08] text-[var(--apple-text-secondary)]"
-                      >
-                        {p}
-                      </span>
-                    ))}
+                    {item.usedInPapers.slice(0, 2).map((p) => {
+                      const pid = paperIdFromLabel(p);
+                      const cls = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/[0.045] dark:bg-white/[0.08] text-[var(--apple-text-secondary)]';
+                      return pid ? (
+                        <button
+                          key={p}
+                          onClick={() => onOpenPaper(pid)}
+                          title={`Open the ${p} paper`}
+                          className={`${cls} hover:text-[var(--apple-text)] hover:bg-black/[0.08] dark:hover:bg-white/[0.14] transition cursor-pointer`}
+                        >
+                          {p} →
+                        </button>
+                      ) : (
+                        <span key={p} className={cls}>
+                          {p}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -289,9 +289,14 @@ export function MLJargonLab() {
                   {item.whyItMatters}
                 </span>
               </div>
+              {QUIZZES[item.id] && (
+                <div className="pt-1">
+                  <LessonQuiz questions={QUIZZES[item.id]} seed={item.id} accentHex={item.accentHex} onPass={() => setUnderstood(item.id, true)} />
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2 pt-2">
                 <button
-                  onClick={() => toggleDone(item.id)}
+                  onClick={() => setUnderstood(item.id)}
                   aria-pressed={done.has(item.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition active:scale-[0.97] cursor-pointer ${
                     done.has(item.id)

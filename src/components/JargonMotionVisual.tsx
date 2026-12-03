@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BASICS_SCENES } from './scenes/basics';
 import { BASICS2_SCENES } from './scenes/basics2';
 import { BASICS3_SCENES } from './scenes/basics3';
+import { BASICS4_SCENES } from './scenes/basics4';
 import {
   C, Canvas, Controls, Hint, MONO, SANS, Segmented, Slider, SPRING,
   approach, clamp, dot, drawImageSmooth, ease, gauss, hexRgb, lerp, localPoint, pill, renderField, rgba, rng, sigmoid, text, trail,
@@ -1870,4 +1871,5 @@ const SCENES: Record<string, (p: SceneProps) => ReactNode> = {
   ...BASICS_SCENES,
   ...BASICS2_SCENES,
   ...BASICS3_SCENES,
+  ...BASICS4_SCENES,
 };

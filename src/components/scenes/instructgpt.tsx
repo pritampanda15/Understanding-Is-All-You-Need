@@ -1,9 +1,16 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import {
   C, Canvas, Controls, Hint, Segmented, approach, clamp, dot, ease, gauss, lerp, lineChart, pill, rgba, rng, seg, sigmoid, text,
   type Draw, type SceneProps,
 } from '../stage';
-import { RLHFScene } from '../JargonMotionVisual';
+
+// Shared with the RLHF lesson; loaded lazily so the paper view doesn't pull in every lesson animation.
+const RLHFLesson = lazy(() => import('../JargonMotionVisual').then((m) => ({ default: m.RLHFScene })));
+const RLHFScene = (p: SceneProps) => (
+  <Suspense fallback={<div className="aspect-[16/10] rounded-2xl bg-black/80" />}>
+    <RLHFLesson {...p} />
+  </Suspense>
+);
 
 /* rlhf-p1 · a 1.3B InstructGPT is preferred over 175B GPT-3 (approx. after Fig. 1) */
 const SZ = [1.3, 6, 175];

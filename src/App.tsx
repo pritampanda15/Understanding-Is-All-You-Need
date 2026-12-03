@@ -17,9 +17,10 @@ import type { AudienceLevel, PaperId, StudioMode } from './types/papers';
 import { ParagraphReaderStudio } from './components/ParagraphReaderStudio';
 import { ExplainStudio } from './components/ExplainStudio';
 import { RederiveStudio } from './components/RederiveStudio';
-import { MLJargonLab } from './components/MLJargonLab';
+import { PaperPrereqs } from './components/PaperPrereqs';
 
 // three.js is heavy: load the 3D lab only when someone opens it.
+const MLJargonLab = lazy(() => import('./components/MLJargonLab').then((m) => ({ default: m.MLJargonLab })));
 const XRay3DLab = lazy(() => import('./components/XRay3DLab').then((m) => ({ default: m.XRay3DLab })));
 
 // Critically damped (damping = 2·√stiffness): settles fast with no overshoot, Apple’s default for UI chrome.
@@ -45,6 +46,17 @@ export default function App() {
   const [isDark, setIsDark] = useState(false);
 
   const paper = PAPERS_BY_ID[selectedPaperId];
+
+  const openLesson = (id: string) => {
+    history.replaceState(null, '', `#lesson-${id}`);
+    setActiveView('jargon');
+  };
+  const openPaper = (id: PaperId) => {
+    history.replaceState(null, '', location.pathname + location.search);
+    setSelectedPaperId(id);
+    setActiveView('papers');
+    window.scrollTo({ top: 0 });
+  };
   const paperIdx = PAPERS.findIndex((p) => p.id === selectedPaperId);
   const nextPaper = PAPERS[paperIdx + 1];
 
@@ -186,7 +198,9 @@ export default function App() {
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24 space-y-10">
         {activeView === 'jargon' ? (
-          <MLJargonLab />
+          <Suspense fallback={<div className="h-[60vh] rounded-3xl apple-card animate-pulse" aria-label="Loading lessons" />}>
+            <MLJargonLab onOpenPaper={openPaper} />
+          </Suspense>
         ) : (
           <>
             {/* Apple Keynote Hero */}
@@ -369,6 +383,8 @@ export default function App() {
             ))}
           </div>
         </motion.section>
+
+        <PaperPrereqs paperId={paper.id} accentHex={paper.accentHex} onOpenLesson={openLesson} />
 
         {/* Control Dock: 4-Studio Single-Line Tabs + 8-Level Depth Dial */}
         <section className="space-y-4">
