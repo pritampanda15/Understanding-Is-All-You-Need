@@ -12,6 +12,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { PAPERS, PAPERS_BY_ID } from './data/papers';
+import { ML_JARGON_ITEMS } from './data/jargon';
 import { AUDIENCE_LEVELS } from './data/levels';
 import type { AudienceLevel, PaperId, StudioMode } from './types/papers';
 import { ParagraphReaderStudio } from './components/ParagraphReaderStudio';
@@ -97,7 +98,7 @@ export default function App() {
                 PandaExplains
               </span>
               <span className="hidden md:inline ml-2 text-[11px] text-[var(--apple-text-secondary)]">
-                5 Papers · 8 Depths
+                {PAPERS.length} Papers · {ML_JARGON_ITEMS.length} Lessons
               </span>
             </div>
           </div>
