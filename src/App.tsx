@@ -483,14 +483,14 @@ export default function App() {
       {/* Minimalist Apple Footer */}
       <footer className="border-t border-[var(--apple-border)] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-2 text-center">
-          <div className="text-sm font-medium text-[var(--apple-text-secondary)]">PandaExplains</div>
+          <div className="text-sm font-medium text-[var(--apple-text-secondary)]">Created by Dr. Pritam Kumar Panda</div>
           <a
             href="https://github.com/pritampanda15/Understanding-Is-All-You-Need"
             target="_blank"
             rel="noreferrer"
             className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--apple-text)] hover:text-[var(--apple-blue)] transition break-words"
           >
-            Understanding-Is-All-You-Need
+            Understanding Is All You Need
           </a>
         </div>
       </footer>
