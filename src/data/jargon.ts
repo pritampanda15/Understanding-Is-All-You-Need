@@ -1,5 +1,6 @@
 import { BASIC_ITEMS } from './jargonBasics';
 import { BASIC_ITEMS_2 } from './jargonBasics2';
+import { BASIC_ITEMS_3 } from './jargonBasics3';
 
 export type JargonCategory = 'all' | 'basics' | 'foundations' | 'training' | 'vision' | 'llms';
 
@@ -252,12 +253,13 @@ const CORE_ITEMS: JargonItem[] = [
 
 // Learning path: each lesson only leans on ideas from the ones before it.
 const ORDER = [
-  'ml', 'vectors-dot', 'matrix-transform', 'probability', 'derivative', 'chain-rule',
-  'knn', 'kmeans', 'decision-tree', 'pca', 'linear-regression', 'loss-function', 'gradient-descent',
+  'ml', 'vectors-dot', 'matrix-transform', 'probability', 'bayes', 'derivative', 'chain-rule',
+  'knn', 'kmeans', 'decision-tree', 'ensemble', 'svm', 'pca', 'linear-regression', 'loss-function', 'gradient-descent',
   'learning-rate', 'momentum-adam', 'normalization', 'train-test-split', 'bias-variance', 'regularization',
   'precision-recall', 'minibatch-epoch', 'neuron', 'neural-net', 'layers-warp', 's-curve-relu', 'backprop',
-  'overfitting-dropout', 'cross-entropy', 'softmax-temp', 'cnn', 'tokens-embeddings', 'self-attention', 'pretrain-finetune', 'rlhf',
+  'overfitting-dropout', 'cross-entropy', 'softmax-temp', 'cnn', 'autoencoder', 'diffusion', 'rnn',
+  'tokens-embeddings', 'positional-encoding', 'self-attention', 'pretrain-finetune', 'decoding-sampling', 'lora', 'rl-basics', 'rlhf',
 ];
-const BY_ID = new Map([...CORE_ITEMS, ...BASIC_ITEMS, ...BASIC_ITEMS_2].map((i) => [i.id, i]));
+const BY_ID = new Map([...CORE_ITEMS, ...BASIC_ITEMS, ...BASIC_ITEMS_2, ...BASIC_ITEMS_3].map((i) => [i.id, i]));
 export const ML_JARGON_ITEMS: JargonItem[] = ORDER.map((id) => BY_ID.get(id)!);
 console.assert(ML_JARGON_ITEMS.every(Boolean) && BY_ID.size === ORDER.length, 'jargon ORDER out of sync with items');

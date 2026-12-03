@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Search, Sparkles, Lightbulb, ArrowUpRight } from 'lucide-react';
+import { Search, Sparkles, Lightbulb, ArrowUpRight, Check, Link2 } from 'lucide-react';
 import {
   JARGON_CATEGORIES,
   JARGON_DEPTHS,
@@ -13,11 +13,52 @@ import { MathBlock } from './MathBlock';
 
 // Critically damped (damping = 2·√stiffness): settles fast with no overshoot, Apple’s default for UI chrome.
 const APPLE_SPRING = { stiffness: 380, damping: 39 };
+const DONE_KEY = 'pandaexplains.understood';
+
+function loadDone(): Set<string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(DONE_KEY) ?? '[]');
+    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
 
 export function MLJargonLab() {
   const [category, setCategory] = useState<JargonCategory>('all');
   const [depth, setDepth] = useState<JargonDepth>('plain');
   const [query, setQuery] = useState('');
+  const [done, setDone] = useState(loadDone);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const toggleDone = (id: string) =>
+    setDone((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      try {
+        localStorage.setItem(DONE_KEY, JSON.stringify([...next]));
+      } catch {
+        /* private mode: progress just won't persist */
+      }
+      return next;
+    });
+
+  const copyLink = (id: string) => {
+    const url = `${location.origin}${location.pathname}#lesson-${id}`;
+    history.replaceState(null, '', `#lesson-${id}`);
+    navigator.clipboard?.writeText(url).then(() => {
+      setCopied(id);
+      setTimeout(() => setCopied((c) => (c === id ? null : c)), 1600);
+    });
+  };
+
+  // Deep link: #lesson-<id> scrolls to that lesson on load.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (!id.startsWith('lesson-')) return;
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
+  }, []);
+  const doneCount = ML_JARGON_ITEMS.filter((i) => done.has(i.id)).length;
 
   const filtered = ML_JARGON_ITEMS.filter((item) => {
     const matchesCat = category === 'all' || item.category === category;
@@ -56,9 +97,25 @@ export function MLJargonLab() {
         </motion.h1>
 
         <p className="text-base sm:text-lg text-[var(--apple-text-secondary)] leading-relaxed max-w-2xl mx-auto">
-          Before diving into AlexNet or Transformers, play directly with Gradient Descent,
-          S-Curves vs. ReLU, sliding CNN filters, Backpropagation, Softmax Temperature, and RLHF.
+          A complete path from vectors and probability through trees, SVMs and neural nets to attention,
+          diffusion, LoRA and RLHF. Every lesson is a live animation you can step through.
         </p>
+
+        <div className="max-w-sm mx-auto pt-1 space-y-1.5" aria-label="Your progress">
+          <div className="flex justify-between text-[11px] font-medium text-[var(--apple-text-secondary)]">
+            <span>Your progress</span>
+            <span className="font-mono">
+              {doneCount} / {ML_JARGON_ITEMS.length} understood
+            </span>
+          </div>
+          <div className="h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] overflow-hidden">
+            <motion.div
+              className="h-full rounded-full bg-[var(--apple-blue)]"
+              animate={{ width: `${(100 * doneCount) / ML_JARGON_ITEMS.length}%` }}
+              transition={{ type: 'spring', ...APPLE_SPRING }}
+            />
+          </div>
+        </div>
       </section>
 
       {/* Filter + Depth + Search Control Bar */}
@@ -145,6 +202,7 @@ export function MLJargonLab() {
         {filtered.map((item, idx) => (
           <motion.article
             key={item.id}
+            id={`lesson-${item.id}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.1 }}
@@ -153,7 +211,7 @@ export function MLJargonLab() {
               type: 'spring',
               ...APPLE_SPRING,
             }}
-            className="min-w-0 rounded-[30px] p-6 sm:p-7 apple-card border flex flex-col justify-between gap-5"
+            className="scroll-mt-24 min-w-0 rounded-[30px] p-6 sm:p-7 apple-card border flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               {/* Term Title */}
@@ -230,6 +288,29 @@ export function MLJargonLab() {
                   <strong className="text-[var(--apple-text)]">Why it matters: </strong>
                   {item.whyItMatters}
                 </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2">
+                <button
+                  onClick={() => toggleDone(item.id)}
+                  aria-pressed={done.has(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition active:scale-[0.97] cursor-pointer ${
+                    done.has(item.id)
+                      ? 'text-white'
+                      : 'bg-black/[0.045] dark:bg-white/[0.08] text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
+                  }`}
+                  style={done.has(item.id) ? { backgroundColor: item.accentHex } : undefined}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  {done.has(item.id) ? 'Understood' : 'Mark as understood'}
+                </button>
+                <button
+                  onClick={() => copyLink(item.id)}
+                  aria-label={`Copy link to ${item.term}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] transition active:scale-[0.97] cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  {copied === item.id ? 'Copied' : 'Copy link'}
+                </button>
               </div>
             </div>
           </motion.article>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   BookOpen,
@@ -16,9 +16,11 @@ import { AUDIENCE_LEVELS } from './data/levels';
 import type { AudienceLevel, PaperId, StudioMode } from './types/papers';
 import { ParagraphReaderStudio } from './components/ParagraphReaderStudio';
 import { ExplainStudio } from './components/ExplainStudio';
-import { XRay3DLab } from './components/XRay3DLab';
 import { RederiveStudio } from './components/RederiveStudio';
 import { MLJargonLab } from './components/MLJargonLab';
+
+// three.js is heavy: load the 3D lab only when someone opens it.
+const XRay3DLab = lazy(() => import('./components/XRay3DLab').then((m) => ({ default: m.XRay3DLab })));
 
 // Critically damped (damping = 2·√stiffness): settles fast with no overshoot, Apple’s default for UI chrome.
 const APPLE_SPRING = { stiffness: 380, damping: 39 };
@@ -36,7 +38,7 @@ const STUDIO_TABS: Array<{
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'papers' | 'jargon'>('papers');
+  const [activeView, setActiveView] = useState<'papers' | 'jargon'>(() => (location.hash.startsWith('#lesson-') ? 'jargon' : 'papers'));
   const [selectedPaperId, setSelectedPaperId] = useState<PaperId>('alexnet');
   const [selectedLevel, setSelectedLevel] = useState<AudienceLevel>('age5');
   const [studioMode, setStudioMode] = useState<StudioMode>('paragraphs');
@@ -464,7 +466,11 @@ export default function App() {
             />
           )}
 
-          {studioMode === 'xray3d' && <XRay3DLab paper={paper} isDark={isDark} />}
+          {studioMode === 'xray3d' && (
+            <Suspense fallback={<div className="h-[520px] rounded-3xl apple-card animate-pulse" aria-label="Loading 3D lab" />}>
+              <XRay3DLab paper={paper} isDark={isDark} />
+            </Suspense>
+          )}
 
           {studioMode === 'rederive' && (
             <RederiveStudio paper={paper} springConfig={APPLE_SPRING} />
