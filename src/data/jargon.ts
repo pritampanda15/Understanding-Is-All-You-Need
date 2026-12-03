@@ -1,4 +1,6 @@
-export type JargonCategory = 'all' | 'foundations' | 'training' | 'vision' | 'llms';
+import { BASIC_ITEMS } from './jargonBasics';
+
+export type JargonCategory = 'all' | 'basics' | 'foundations' | 'training' | 'vision' | 'llms';
 
 export type JargonDepth = 'kid' | 'plain' | 'intuitive' | 'technical';
 
@@ -17,7 +19,8 @@ export interface JargonItem {
 }
 
 export const JARGON_CATEGORIES: Array<{ id: JargonCategory; label: string }> = [
-  { id: 'all', label: 'All 12 Terms' },
+  { id: 'all', label: 'All Lessons' },
+  { id: 'basics', label: 'Math Basics' },
   { id: 'foundations', label: 'Foundations' },
   { id: 'training', label: 'Training & Math' },
   { id: 'vision', label: 'Vision & Curves' },
@@ -31,7 +34,7 @@ export const JARGON_DEPTHS: Array<{ id: JargonDepth; label: string; sub: string 
   { id: 'technical', label: 'Undergrad+', sub: 'Real Math' },
 ];
 
-export const ML_JARGON_ITEMS: JargonItem[] = [
+const CORE_ITEMS: JargonItem[] = [
   {
     id: 'ml',
     term: 'Machine Learning (ML)',
@@ -245,3 +248,13 @@ export const ML_JARGON_ITEMS: JargonItem[] = [
     },
   },
 ];
+
+// Learning path: each lesson only leans on ideas from the ones before it.
+const ORDER = [
+  'ml', 'vectors-dot', 'matrix-transform', 'knn', 'kmeans', 'linear-regression', 'loss-function', 'gradient-descent',
+  'train-test-split', 'minibatch-epoch', 'neuron', 'neural-net', 'layers-warp', 's-curve-relu', 'backprop',
+  'overfitting-dropout', 'cross-entropy', 'softmax-temp', 'cnn', 'tokens-embeddings', 'self-attention', 'pretrain-finetune', 'rlhf',
+];
+const BY_ID = new Map([...CORE_ITEMS, ...BASIC_ITEMS].map((i) => [i.id, i]));
+export const ML_JARGON_ITEMS: JargonItem[] = ORDER.map((id) => BY_ID.get(id)!);
+console.assert(ML_JARGON_ITEMS.every(Boolean) && BY_ID.size === ORDER.length, 'jargon ORDER out of sync with items');

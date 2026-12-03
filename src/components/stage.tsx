@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
-import { motion } from 'motion/react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 
 /** Shared canvas engine for every live diagram: DPR-aware, pauses off-screen, frame-rate independent. */
 
@@ -500,4 +500,146 @@ export function StageFrame({ accent, children }: { accent: string; children: Rea
       {children}
     </div>
   );
+}
+
+/* ───────────────────────── Storyboards ───────────────────────── */
+
+export type Step = { caption: string; dur: number };
+export type StoryState = { step: number; lt: number; k: number; entered: boolean };
+
+/**
+ * Narrated, looping step sequence driven by the canvas clock (so it pauses with the stage).
+ * `entered` is true on the first frame of a step, for scenes that need to reset or recompute.
+ */
+export function useStory(steps: Step[]) {
+  const [i, setI] = useState(0);
+  const r = useRef({ i: 0, t0: 0, jump: -1, last: -1 });
+  const at = (t: number): StoryState => {
+    const R = r.current;
+    if (R.jump >= 0) {
+      R.i = R.jump;
+      R.t0 = t;
+      R.jump = -1;
+    }
+    let lt = t - R.t0;
+    if (lt > steps[R.i].dur) {
+      R.i = (R.i + 1) % steps.length;
+      R.t0 = t;
+      lt = 0;
+      setI(R.i);
+    }
+    const entered = R.last !== R.i || lt === 0;
+    R.last = R.i;
+    return { step: R.i, lt, k: clamp(lt / steps[R.i].dur, 0, 1), entered };
+  };
+  const go = (n: number) => {
+    r.current.jump = n;
+    r.current.last = -1;
+    setI(n);
+  };
+  return { i, at, go };
+}
+
+export function StoryBar({ steps, i, go, accent }: { steps: Step[]; i: number; go: (n: number) => void; accent: string }) {
+  return (
+    <div className="flex items-start gap-3 px-4 py-3 border-t border-white/[0.07] bg-white/[0.02] min-h-[66px]">
+      <span className="shrink-0 mt-[3px] text-[11px] font-semibold tabular-nums text-white/40" style={{ fontFamily: MONO }}>
+        {i + 1}/{steps.length}
+      </span>
+      <div className="flex-1 min-w-0">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={i}
+            initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+            transition={{ duration: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
+            className="text-[13.5px] leading-[1.5] text-white/90"
+          >
+            {steps[i].caption}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+      <div className="flex items-center gap-1.5 shrink-0 mt-[7px]" role="tablist" aria-label="Story steps">
+        {steps.map((_, n) => (
+          <button
+            key={n}
+            role="tab"
+            aria-selected={n === i}
+            aria-label={`Step ${n + 1}`}
+            onClick={() => go(n)}
+            className="h-1.5 rounded-full cursor-pointer transition-all duration-300"
+            style={{ width: n === i ? 18 : 6, background: n === i ? accent : 'rgba(255,255,255,0.25)' }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Canvas + caption bar. `draw` receives the current story state as its last argument. */
+export function Story({
+  steps,
+  accent,
+  label,
+  height,
+  draw,
+}: {
+  steps: Step[];
+  accent: string;
+  label: string;
+  height?: number;
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number, dt: number, s: StoryState) => void;
+}) {
+  const story = useStory(steps);
+  return (
+    <>
+      <Canvas draw={(ctx, w, h, t, dt) => draw(ctx, w, h, t, dt, story.at(t))} label={label} height={height} />
+      <StoryBar steps={steps} i={story.i} go={story.go} accent={accent} />
+    </>
+  );
+}
+
+export function arrow(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, col: string, width = 3) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len < 1) return;
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const hs = Math.min(12, len * 0.4);
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - Math.cos(a) * hs * 0.8, y2 - Math.sin(a) * hs * 0.8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hs * Math.cos(a - 0.45), y2 - hs * Math.sin(a - 0.45));
+  ctx.lineTo(x2 - hs * Math.cos(a + 0.45), y2 - hs * Math.sin(a + 0.45));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Coordinate grid centred on (ox, oy) with `u` pixels per unit. */
+export function grid(ctx: CanvasRenderingContext2D, ox: number, oy: number, u: number, w: number, h: number) {
+  ctx.lineWidth = 1;
+  for (let x = ox % u; x < w; x += u) {
+    ctx.strokeStyle = Math.abs(x - ox) < 1 ? 'rgba(255,255,255,0.32)' : 'rgba(100,160,255,0.09)';
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = oy % u; y < h; y += u) {
+    ctx.strokeStyle = Math.abs(y - oy) < 1 ? 'rgba(255,255,255,0.32)' : 'rgba(100,160,255,0.09)';
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { BASICS_SCENES } from './scenes/basics';
 import {
   C, Canvas, Controls, Hint, MONO, SANS, Segmented, Slider, SPRING,
   approach, clamp, dot, drawImageSmooth, ease, gauss, hexRgb, lerp, localPoint, pill, renderField, rgba, rng, sigmoid, text, trail,
@@ -1864,4 +1865,5 @@ const SCENES: Record<string, (p: SceneProps) => ReactNode> = {
   'self-attention': AttentionScene,
   'pretrain-finetune': PretrainScene,
   rlhf: RLHFScene,
+  ...BASICS_SCENES,
 };

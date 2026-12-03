@@ -41,7 +41,7 @@ export function MLJargonLab() {
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full apple-card text-xs font-medium text-[var(--apple-text-secondary)]"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#0071E3]" />
-          <span>AI / ML Jargon Simplified · 12 Core Terms With Live Interactive Animations</span>
+          <span>AI / ML Jargon Simplified · {ML_JARGON_ITEMS.length} Lessons · Start From Zero, Watch Every Idea Move</span>
         </motion.div>
 
         <motion.h1
@@ -166,7 +166,7 @@ export function MLJargonLab() {
                       color: item.accentHex,
                     }}
                   >
-                    {item.category}
+                    Lesson {String(ML_JARGON_ITEMS.indexOf(item) + 1).padStart(2, "0")} · {item.category}
                   </span>
                   <div className="flex flex-wrap justify-end gap-1">
                     {item.usedInPapers.slice(0, 2).map((p) => (
