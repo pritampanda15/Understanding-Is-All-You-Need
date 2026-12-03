@@ -205,8 +205,9 @@ function KNNScene({ accent }: SceneProps) {
     const S = s.current;
     if (entered && step === 0) S.loop++;
     const X: [number, number] = [-2, 2], Y: [number, number] = [-1.2, 1.2];
-    const px = (x: number) => ((x - X[0]) / (X[1] - X[0])) * w;
-    const py = (y: number) => ((Y[1] - y) / (Y[1] - Y[0])) * h;
+    // Inset so edge dots never clip on narrow screens
+    const px = (x: number) => 12 + ((x - X[0]) / (X[1] - X[0])) * (w - 24);
+    const py = (y: number) => 12 + ((Y[1] - y) / (Y[1] - Y[0])) * (h - 24);
     if (step === 4) {
       if (!S.field) {
         const c = document.createElement('canvas');
@@ -232,7 +233,7 @@ function KNNScene({ accent }: SceneProps) {
       ctx.beginPath();
       ctx.rect(0, 0, w * ease(k * 1.6), h);
       ctx.clip();
-      drawImageSmooth(ctx, S.field, 0, 0, w, h);
+      drawImageSmooth(ctx, S.field, 12, 12, w - 24, h - 24);
       ctx.restore();
     }
     const [qx, qy] = MYSTERY[S.loop % MYSTERY.length];

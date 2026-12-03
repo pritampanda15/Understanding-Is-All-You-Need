@@ -141,7 +141,7 @@ export function MLJargonLab() {
       </section>
 
       {/* Animated Jargon Bento Grid */}
-      <section className="grid lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {filtered.map((item, idx) => (
           <motion.article
             key={item.id}
@@ -153,12 +153,12 @@ export function MLJargonLab() {
               type: 'spring',
               ...APPLE_SPRING,
             }}
-            className="rounded-[30px] p-6 sm:p-7 apple-card border flex flex-col justify-between gap-5"
+            className="min-w-0 rounded-[30px] p-6 sm:p-7 apple-card border flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               {/* Term Title */}
               <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className="text-[10.5px] font-mono font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded-full"
                     style={{

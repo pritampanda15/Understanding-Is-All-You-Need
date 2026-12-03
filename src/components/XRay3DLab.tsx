@@ -930,10 +930,12 @@ export function XRay3DLab({ paper, isDark }: XRay3DLabProps) {
     const fitRadius = () => {
       const vFov = THREE.MathUtils.degToRad(camera.fov);
       const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-      return (sphere.radius / Math.sin(Math.min(vFov, hFov) / 2)) * (paperId === 'alexnet' || paperId === 'resnet' ? 0.56 : paperId === 'gpt3' ? 1.0 : 0.8);
+      return (sphere.radius / Math.sin(Math.min(vFov, hFov) / 2)) * (camera.aspect < 1 ? 1.0 : paperId === 'alexnet' || paperId === 'resnet' ? 0.56 : paperId === 'gpt3' ? 1.0 : 0.8);
     };
     const orbit = orbitRef.current;
-    orbit.home = { ...HOME[paperId], radius: fitRadius() };
+    const linear = paperId === 'alexnet' || paperId === 'resnet';
+    // On tall screens, view long pipelines more side-on so layers (and their labels) spread apart
+    orbit.home = { ...HOME[paperId], ...(linear && camera.aspect < 1 ? { theta: 0.18 } : {}), radius: fitRadius() };
     Object.assign(orbit, { ...orbit.home, vTheta: 0, vPhi: 0 });
     orbit.target.copy(sphere.center).setY(Math.max(sphere.center.y, -0.5));
 
@@ -1044,7 +1046,7 @@ export function XRay3DLab({ paper, isDark }: XRay3DLabProps) {
         orbit.vPhi *= decay;
         if (p.autoRotate && Math.abs(orbit.vTheta) < 0.05) {
           swayPhase += dt * 0.22;
-          orbit.theta += Math.cos(swayPhase) * dt * (paperId === 'alexnet' || paperId === 'resnet' ? 0.07 : 0.2);
+          orbit.theta += Math.cos(swayPhase) * dt * (linear ? 0.07 : 0.2);
         }
       }
 
@@ -1122,13 +1124,13 @@ export function XRay3DLab({ paper, isDark }: XRay3DLabProps) {
         <div>
           <div className="flex items-center gap-2">
             <span
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] px-2.5 py-1 rounded-full"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] px-2.5 py-1 rounded-full"
               style={{ backgroundColor: `${paper.accentHex}18`, color: paper.accentHex }}
             >
               <ScanEye className="w-3.5 h-3.5" />
               3D X-Ray Engineering Lab
             </span>
-            <span className="text-xs text-[var(--apple-text-secondary)]">
+            <span className="hidden sm:inline text-xs text-[var(--apple-text-secondary)]">
               Drag to orbit · Pinch or ⌘-scroll to zoom · X-Ray reveals the insides{paper.id === 'attention' ? ' · Click a word' : ''}
             </span>
           </div>
@@ -1197,7 +1199,7 @@ export function XRay3DLab({ paper, isDark }: XRay3DLabProps) {
           </div>
 
           {/* Floating Live Telemetry Badge (Top Right) */}
-          <div className="absolute top-3.5 right-3.5 apple-glass rounded-2xl px-4 py-2.5 text-right max-w-[240px]">
+          <div className="absolute bottom-3 left-3 right-3 sm:bottom-auto sm:left-auto sm:top-3.5 sm:right-3.5 apple-glass rounded-2xl px-4 py-2.5 text-left sm:text-right sm:max-w-[240px]">
             {paper.id === 'alexnet' && (
               <>
                 <div className="text-[10px] uppercase tracking-wider text-[var(--apple-text-secondary)]">

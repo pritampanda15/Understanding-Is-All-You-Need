@@ -233,3 +233,7 @@ p {
   .xr-label { backdrop-filter: none; background: #fff; }
   .dark .xr-label { background: #1c1c1e; }
 }
+@media (max-width: 640px) {
+  .xr-label.xr-sub { display: none; }
+  .xr-label { font-size: 10px; padding: 2px 6px; }
+}
