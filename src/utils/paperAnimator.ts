@@ -71,21 +71,26 @@ function extractNumericMetrics(
     if (num >= 1950 && num <= 2030 && !unit) continue;
     if (num <= 0 || Number.isNaN(num)) continue;
 
-    const start = Math.max(0, m.index - 24);
-    const context = text
-      .slice(start, Math.min(text.length, m.index + m[0].length + 18))
-      .replace(/\s+/g, ' ')
-      .trim();
+    const before = text.slice(Math.max(0, m.index - 48), m.index).replace(/\s+/g, ' ');
+    // Dates ("September 14") are not measurements.
+    if (/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*$/i.test(before)) continue;
     const key = `${num}${unit}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const words = context.split(' ').filter((w) => w.length > 2).slice(0, 3).join(' ');
+    // Whole words just before the number, never a word cut in half.
+    const words = before
+      .split(' ')
+      .slice(1)
+      .map((w) => w.replace(/[^\p{L}\p{N}-]/gu, ''))
+      .filter((w) => w.length > 2)
+      .slice(-3)
+      .join(' ');
     found.push({
       label: words || `Metric ${found.length + 1}`,
       value: num,
       unit: unit || undefined,
-      isProposed: found.length === 0 || found.length === 2,
+      isProposed: found.length === 0,
     });
   }
 
