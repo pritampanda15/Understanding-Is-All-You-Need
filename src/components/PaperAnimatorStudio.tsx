@@ -46,7 +46,7 @@ const ENGINE_OPTIONS: Array<{ id: VisualEngineType; label: string }> = [
   { id: 'impact-constellation', label: 'Impact Orbit' },
 ];
 
-type ExportTab = 'none' | 'manim' | 'motionmd';
+type ExportTab = 'none' | 'hyperframes' | 'manim' | 'motionmd';
 type ExplainTier = 'kid' | 'plain' | 'undergrad' | 'scientist';
 
 export function PaperAnimatorStudio() {
@@ -248,7 +248,12 @@ export function PaperAnimatorStudio() {
   };
 
   const copyActiveCode = async () => {
-    const txt = exportTab === 'manim' ? plan.manimCode : plan.motionMd;
+    const txt =
+      exportTab === 'hyperframes'
+        ? plan.hyperframesHtml
+        : exportTab === 'manim'
+          ? plan.manimCode
+          : plan.motionMd;
     try {
       await navigator.clipboard.writeText(txt);
       setCopied(true);
@@ -624,8 +629,20 @@ export function PaperAnimatorStudio() {
               </button>
             </div>
 
-            {/* Export ManimCE & Motion.md Buttons */}
+            {/* Export HyperFrames, ManimCE & Motion.md Buttons */}
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setExportTab((t) => (t === 'hyperframes' ? 'none' : 'hyperframes'))}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition cursor-pointer ${
+                  exportTab === 'hyperframes'
+                    ? 'bg-[#AF52DE] text-white border-transparent'
+                    : 'apple-card text-[var(--apple-text)] hover:opacity-80'
+                }`}
+              >
+                <FileCode2 className="w-3.5 h-3.5" />
+                <span>HyperFrames (.html → MP4)</span>
+              </button>
+
               <button
                 onClick={() => setExportTab((t) => (t === 'manim' ? 'none' : 'manim'))}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium border transition cursor-pointer ${
@@ -635,7 +652,7 @@ export function PaperAnimatorStudio() {
                 }`}
               >
                 <FileCode2 className="w-3.5 h-3.5" />
-                <span>ManimCE Code (.py)</span>
+                <span>ManimCE (.py)</span>
               </button>
 
               <button
@@ -690,9 +707,11 @@ export function PaperAnimatorStudio() {
             <div className="rounded-3xl p-5 bg-[#111116] text-[#E5E5EA] border border-white/10 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-mono text-[#64D2FF]">
-                  {exportTab === 'manim'
-                    ? 'manim_scene.py · Runnable 3Blue1Brown ManimCE Storyboard'
-                    : 'Motion.md · OpenMotion Declarative Film Script'}
+                  {exportTab === 'hyperframes'
+                    ? 'index.html · HyperFrames 1920×1080 Composition (render with: hyperframes render)'
+                    : exportTab === 'manim'
+                      ? 'manim_scene.py · Runnable 3Blue1Brown ManimCE Storyboard'
+                      : 'Motion.md · OpenMotion Declarative Film Script'}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -705,8 +724,16 @@ export function PaperAnimatorStudio() {
                   <button
                     onClick={() =>
                       downloadTextFile(
-                        exportTab === 'manim' ? 'manim_scene.py' : 'Motion.md',
-                        exportTab === 'manim' ? plan.manimCode : plan.motionMd
+                        exportTab === 'hyperframes'
+                          ? 'index.html'
+                          : exportTab === 'manim'
+                            ? 'manim_scene.py'
+                            : 'Motion.md',
+                        exportTab === 'hyperframes'
+                          ? plan.hyperframesHtml
+                          : exportTab === 'manim'
+                            ? plan.manimCode
+                            : plan.motionMd
                       )
                     }
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#0071E3] text-white hover:opacity-90 transition cursor-pointer"
@@ -717,7 +744,11 @@ export function PaperAnimatorStudio() {
                 </div>
               </div>
               <pre className="text-[11.5px] font-mono leading-relaxed overflow-x-auto max-h-80 text-[#D4D4D8]">
-                {exportTab === 'manim' ? plan.manimCode : plan.motionMd}
+                {exportTab === 'hyperframes'
+                  ? plan.hyperframesHtml
+                  : exportTab === 'manim'
+                    ? plan.manimCode
+                    : plan.motionMd}
               </pre>
             </div>
           </motion.section>

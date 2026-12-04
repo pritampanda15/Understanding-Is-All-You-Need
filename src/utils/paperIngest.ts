@@ -72,6 +72,7 @@ export interface GeneratedAnimationPlan {
   scenes: AnimatedSceneSpec[];
   manimCode: string;
   motionMd: string;
+  hyperframesHtml: string;
 }
 
 export const CROSS_DOMAIN_PRESETS: Array<{

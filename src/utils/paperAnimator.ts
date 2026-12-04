@@ -217,6 +217,103 @@ fps: 60 | aspect: 16:9 | voiceover: enabled
 ${shots}`;
 }
 
+export function generateHyperFramesHtml(
+  paper: IngestedPaper,
+  scenes: AnimatedSceneSpec[],
+  accentHex: string
+): string {
+  const safeTitle = paper.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const safeAuthors = paper.authors.slice(0, 3).join(', ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const slotDur = 5;
+  const totalDur = scenes.length * slotDur;
+  const varsJson = JSON.stringify([
+    { id: 'paperTitle', type: 'string', label: 'Paper Title', default: paper.title.slice(0, 90) },
+    { id: 'accentColor', type: 'color', label: 'Accent Color', default: accentHex },
+  ]);
+
+  const sceneHtml = scenes
+    .map((s, idx) => {
+      const start = idx * slotDur;
+      const safeSTitle = s.title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const safeSub = s.subtitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 96);
+      const nodesMarkup = s.keyNodes
+        .slice(0, 4)
+        .map(
+          (n, ni) =>
+            `        <div id="s${idx + 1}-node-${ni}" class="hf-node">${n.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`
+        )
+        .join('\n');
+      return `    <section id="scene-${idx + 1}" class="clip hf-scene" data-start="${start}" data-duration="${slotDur}" data-track-index="1" data-track-kind="graphics">
+      <div id="s${idx + 1}-inner" class="hf-inner">
+        <div id="s${idx + 1}-kicker" class="hf-kicker">SCENE 0${idx + 1} / 0${scenes.length} · ${s.role.toUpperCase()}</div>
+        <h2 id="s${idx + 1}-title" class="hf-title">${safeSTitle}</h2>
+        <p id="s${idx + 1}-sub" class="hf-sub">${safeSub}</p>
+        <div class="hf-row">
+${nodesMarkup}
+        </div>
+      </div>
+    </section>`;
+    })
+    .join('\n\n');
+
+  const tweenJs = scenes
+    .map((s, idx) => {
+      const start = idx * slotDur;
+      const nodeTweens = s.keyNodes
+        .slice(0, 4)
+        .map(
+          (_, ni) =>
+            `      tl.fromTo("#s${idx + 1}-node-${ni}", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, ${(start + 0.7 + ni * 0.22).toFixed(2)});`
+        )
+        .join('\n');
+      return `      // Scene ${idx + 1} (${start}s -> ${start + slotDur}s)
+      tl.fromTo("#s${idx + 1}-inner", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, ${start.toFixed(2)});
+      tl.fromTo("#s${idx + 1}-title", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, ${(start + 0.15).toFixed(2)});
+      tl.fromTo("#s${idx + 1}-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, ${(start + 0.42).toFixed(2)});
+${nodeTweens}
+      tl.fromTo("#s${idx + 1}-inner", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.in" }, ${(start + slotDur - 0.35).toFixed(2)});`;
+    })
+    .join('\n\n');
+
+  return `<!doctype html>
+<html lang="en" data-composition-variables='${varsJson.replace(/'/g, '&#39;')}'>
+  <head>
+    <meta charset="UTF-8" />
+    <title>${safeTitle} — HyperFrames Explainer</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: #09090d; color: #f5f5f7; font-family: "Inter", sans-serif; overflow: hidden; }
+      #root { position: relative; width: 1920px; height: 1080px; background: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.06), #09090d 70%); overflow: hidden; }
+      .hf-scene { position: absolute; inset: 0; }
+      .hf-inner { position: absolute; inset: 108px 192px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+      .hf-kicker { font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: 0.14em; color: var(--accentColor, ${accentHex}); font-weight: 700; }
+      .hf-title { font-size: 76px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; color: #ffffff; max-width: 1380px; }
+      .hf-sub { font-size: 34px; line-height: 1.45; color: rgba(245,245,247,0.72); max-width: 1220px; }
+      .hf-row { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 24px; }
+      .hf-node { padding: 22px 34px; border-radius: 22px; font-size: 28px; font-weight: 600; background: rgba(255,255,255,0.06); border: 2px solid var(--accentColor, ${accentHex}); color: #ffffff; }
+      .hf-footer { position: absolute; left: 192px; right: 192px; bottom: 72px; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 20px; color: rgba(245,245,247,0.48); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${totalDur}" data-width="1920" data-height="1080">
+${sceneHtml}
+      <div class="hf-footer">
+        <span data-var-text="paperTitle">${safeTitle.slice(0, 72)}</span>
+        <span>${safeAuthors} (${paper.year})</span>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+${tweenJs}
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
+`;
+}
+
 /**
  * Instant, zero-API-key client-side compiler that converts ANY paper (Physics, Biology,
  * Quantum, Economics, Math, AI, or pasted text) into a 5-scene narrated visual storyboard.
@@ -346,6 +443,7 @@ export function buildInstantAnimationPlan(paper: IngestedPaper): GeneratedAnimat
     scenes,
     manimCode: generateManimScript(paper, scenes),
     motionMd: generateMotionMd(paper, scenes, accentHex),
+    hyperframesHtml: generateHyperFramesHtml(paper, scenes, accentHex),
   };
 }
 
@@ -475,5 +573,6 @@ Return JSON schema:
     scenes: mergedScenes,
     manimCode: generateManimScript(paper, mergedScenes),
     motionMd: generateMotionMd(paper, mergedScenes, base.accentHex),
+    hyperframesHtml: generateHyperFramesHtml(paper, mergedScenes, base.accentHex),
   };
 }
