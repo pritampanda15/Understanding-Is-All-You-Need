@@ -23,8 +23,8 @@ const VEC_STEPS: Step[] = [
 
 function VectorsScene({ accent }: SceneProps) {
   const draw: DrawS = (ctx, w, h, t, _dt, { step, k }) => {
-    const u = Math.min(h / 6.5, w / 12);
-    const ox = w * 0.4, oy = h * 0.66;
+    const u = Math.min(h / 6.6, w / 12.6);
+    const ox = step >= 3 ? w * 0.32 : w * 0.4, oy = h * 0.68;
     grid(ctx, ox, oy, u, w, h);
     const P = (x: number, y: number): [number, number] => [ox + x * u, oy - y * u];
     const ka = step === 0 ? ease(k * 1.8) : 1;
@@ -43,7 +43,7 @@ function VectorsScene({ accent }: SceneProps) {
       text(ctx, '2 up', P(a[0] + 0.15, a[1] / 2)[0], P(0, a[1] / 2)[1], { size: 11, c: C.dim });
     }
     arrow(ctx, ...P(0, 0), ...P(a[0], a[1]), C.yellow, 3.5);
-    text(ctx, 'a = [3, 2]', P(a[0], a[1])[0] + 10, P(a[0], a[1])[1] - 6, { size: 12.5, weight: 700, c: C.yellow, mono: true });
+    text(ctx, 'a = [3, 2]', P(a[0], a[1])[0] + 6, P(a[0], a[1])[1] + (step >= 3 ? 16 : -6), { size: 12, weight: 700, c: C.yellow, mono: true });
 
     if (step >= 1) {
       let ang = 1.1;

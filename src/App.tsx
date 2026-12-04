@@ -10,6 +10,7 @@ import {
   ScanEye,
   Sparkles,
   Sun,
+  Wand2,
 } from 'lucide-react';
 import { PAPERS, PAPERS_BY_ID } from './data/papers';
 import { ML_JARGON_ITEMS } from './data/jargon';
@@ -23,6 +24,9 @@ import { PaperPrereqs } from './components/PaperPrereqs';
 // three.js is heavy: load the 3D lab only when someone opens it.
 const MLJargonLab = lazy(() => import('./components/MLJargonLab').then((m) => ({ default: m.MLJargonLab })));
 const XRay3DLab = lazy(() => import('./components/XRay3DLab').then((m) => ({ default: m.XRay3DLab })));
+const PaperAnimatorStudio = lazy(() =>
+  import('./components/PaperAnimatorStudio').then((m) => ({ default: m.PaperAnimatorStudio }))
+);
 
 // Critically damped (damping = 2·√stiffness): settles fast with no overshoot, Apple’s default for UI chrome.
 const APPLE_SPRING = { stiffness: 380, damping: 39 };
@@ -40,7 +44,13 @@ const STUDIO_TABS: Array<{
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'papers' | 'jargon'>(() => (location.hash.startsWith('#lesson-') ? 'jargon' : 'papers'));
+  const [activeView, setActiveView] = useState<'papers' | 'jargon' | 'animator'>(() =>
+    location.hash.startsWith('#lesson-')
+      ? 'jargon'
+      : location.hash === '#animate'
+        ? 'animator'
+        : 'papers'
+  );
   const [selectedPaperId, setSelectedPaperId] = useState<PaperId>('alexnet');
   const [selectedLevel, setSelectedLevel] = useState<AudienceLevel>('age5');
   const [studioMode, setStudioMode] = useState<StudioMode>('paragraphs');
@@ -113,7 +123,7 @@ export default function App() {
                 setActiveView('jargon');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`relative px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+              className={`relative shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                 activeView === 'jargon'
                   ? 'text-white'
                   : 'text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
@@ -126,9 +136,33 @@ export default function App() {
                   className="absolute inset-0 rounded-full bg-[#0071E3] shadow-sm"
                 />
               )}
-              <span className="relative z-10 flex items-center gap-1.5">
+              <span className="relative z-10 flex items-center gap-1">
                 <GraduationCap className="w-3.5 h-3.5" />
-                <span>ML Basics</span>
+                <span>Basics</span>
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveView('animator');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`relative shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                activeView === 'animator'
+                  ? 'text-white'
+                  : 'text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
+              }`}
+            >
+              {activeView === 'animator' && (
+                <motion.span
+                  layoutId="nav-paper-pill"
+                  transition={{ type: 'spring', ...APPLE_SPRING }}
+                  className="absolute inset-0 rounded-full bg-[#AF52DE] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1">
+                <Wand2 className="w-3.5 h-3.5" />
+                <span>Animate</span>
               </span>
             </button>
 
@@ -143,7 +177,7 @@ export default function App() {
                     setActiveView('papers');
                     setSelectedPaperId(p.id);
                   }}
-                  className={`relative px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                  className={`relative shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                     active
                       ? 'text-white'
                       : 'text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
@@ -168,8 +202,23 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right Controls: Mobile ML Basics Switch + Dark/Light Mode */}
+          {/* Right Controls: Mobile Quick Switches + Dark/Light Mode */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setActiveView((v) => (v === 'animator' ? 'papers' : 'animator'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                activeView === 'animator'
+                  ? 'bg-[#AF52DE] text-white'
+                  : 'apple-card text-[var(--apple-text)]'
+              }`}
+            >
+              <Wand2 className="w-3.5 h-3.5" />
+              <span>{activeView === 'animator' ? '5 Papers' : 'Animate'}</span>
+            </button>
+
             <button
               onClick={() => {
                 setActiveView((v) => (v === 'jargon' ? 'papers' : 'jargon'));
@@ -182,7 +231,7 @@ export default function App() {
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
-              <span>{activeView === 'jargon' ? '5 Papers' : 'ML Basics'}</span>
+              <span>{activeView === 'jargon' ? '5 Papers' : 'Basics'}</span>
             </button>
 
             <button
@@ -201,6 +250,10 @@ export default function App() {
         {activeView === 'jargon' ? (
           <Suspense fallback={<div className="h-[60vh] rounded-3xl apple-card animate-pulse" aria-label="Loading lessons" />}>
             <MLJargonLab onOpenPaper={openPaper} />
+          </Suspense>
+        ) : activeView === 'animator' ? (
+          <Suspense fallback={<div className="h-[60vh] rounded-3xl apple-card animate-pulse" aria-label="Loading paper animator" />}>
+            <PaperAnimatorStudio />
           </Suspense>
         ) : (
           <>
@@ -240,7 +293,7 @@ export default function App() {
                 levels, interactive 3D X-Ray models, and Socratic first-principles labs.
               </motion.p>
 
-              <div className="pt-1">
+              <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   onClick={() => {
                     setActiveView('jargon');
@@ -250,11 +303,26 @@ export default function App() {
                 >
                   <GraduationCap className="w-4 h-4 text-[var(--apple-blue)]" />
                   <span>
-                    New to terms like <strong>Gradient Descent</strong>, <strong>CNN</strong>, or{' '}
-                    <strong>S-Curves</strong>?
+                    New to <strong>ML Basics</strong>?
                   </span>
                   <span className="text-[var(--apple-blue)] font-semibold">
-                    Open Animated ML Basics →
+                    23 Animated Lessons →
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setActiveView('animator');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium apple-card hover:border-[#AF52DE]/60 transition cursor-pointer"
+                >
+                  <Wand2 className="w-4 h-4 text-[#AF52DE]" />
+                  <span>
+                    Any field (Physics, Bio, arXiv, DOI)?
+                  </span>
+                  <span className="text-[#AF52DE] font-semibold">
+                    Animate Any Paper →
                   </span>
                 </button>
               </div>
